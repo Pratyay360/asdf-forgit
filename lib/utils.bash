@@ -36,13 +36,37 @@ list_all_versions() {
 	list_github_tags
 }
 
+get_os() {
+	local os
+	os=$(uname -s)
+	case "$os" in
+	Linux) echo "Linux" ;;
+	Darwin) echo "Darwin" ;;
+	FreeBSD) echo "Freebsd" ;;
+	OpenBSD) echo "Openbsd" ;;
+	*) fail "Unsupported operating system: $os" ;;
+	esac
+}
+
+get_arch() {
+	local arch
+	arch=$(uname -m)
+	case "$arch" in
+	x86_64 | amd64) echo "x86_64" ;;
+	arm64 | aarch64) echo "arm64" ;;
+	i386 | i686) echo "i386" ;;
+	*) fail "Unsupported architecture: $arch" ;;
+	esac
+}
+
 download_release() {
-	local version filename url
+	local version filename url os arch
 	version="$1"
 	filename="$2"
 
-	# TODO: Adapt the release URL convention for forgit
-	url="$GH_REPO/archive/v${version}.tar.gz"
+	os=$(get_os)
+	arch=$(get_arch)
+	url="$GH_REPO/releases/download/${version}/forgit_${os}_${arch}.tar.gz"
 
 	echo "* Downloading $TOOL_NAME release $version..."
 	curl "${curl_opts[@]}" -o "$filename" -C - "$url" || fail "Could not download $url"
